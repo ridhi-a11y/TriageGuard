@@ -1,12 +1,15 @@
 import {
   Activity,
+  ArrowLeft,
   ChevronDown,
+  LogOut,
   Menu,
   Shield,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { useAuthStore } from '@/store/authStore';
 import { useIncidentStore } from '@/store/incidentStore';
 import { useSystemStore } from '@/store/systemStore';
 import { APP_CONFIG } from '@/utils/constants';
@@ -20,6 +23,7 @@ interface NavDestination {
 
 export function Topbar() {
   const location = useLocation();
+  const navigate = useNavigate();
   const selectedHospital = useSystemStore((s) => s.selectedHospital);
   const setHospital = useSystemStore((s) => s.setHospital);
   const circuitBreaker = useSystemStore((s) => s.circuitBreaker);
@@ -27,6 +31,8 @@ export function Topbar() {
   const mobileNavOpen = useSystemStore((s) => s.mobileNavOpen);
   const setMobileNavOpen = useSystemStore((s) => s.setMobileNavOpen);
   const incidents = useIncidentStore((s) => s.incidents);
+  const user = useAuthStore((s) => s.user);
+  const logout = useAuthStore((s) => s.logout);
 
   const [hospitalOpen, setHospitalOpen] = useState(false);
   const hospitalRef = useRef<HTMLDivElement>(null);
@@ -35,15 +41,15 @@ export function Topbar() {
   const automationPaused = circuitBreaker.status === 'tripped';
 
   const navDestinations: NavDestination[] = [
-    { to: '/', label: 'Pulse' },
-    { to: '/incidents', label: 'Triage', badgeCount: openIncidentCount },
-    { to: '/devices', label: 'Devices' },
-    { to: '/playbooks', label: 'Playbooks' },
-    { to: '/audit', label: 'Audit' },
-    { to: '/detection', label: 'Detection' },
-    { to: '/network', label: 'Network' },
-    { to: '/safety', label: 'Safety' },
-    { to: '/settings', label: 'Settings' },
+    { to: '/app', label: 'Home' },
+    { to: '/app/incidents', label: 'Triage', badgeCount: openIncidentCount },
+    { to: '/app/devices', label: 'Devices' },
+    { to: '/app/playbooks', label: 'Playbooks' },
+    { to: '/app/audit', label: 'Audit' },
+    { to: '/app/detection', label: 'Detection' },
+    { to: '/app/network', label: 'Network' },
+    { to: '/app/safety', label: 'Safety' },
+    { to: '/app/settings', label: 'Settings' },
   ];
 
   useEffect(() => {
@@ -72,27 +78,43 @@ export function Topbar() {
   }, [location.pathname, setMobileNavOpen]);
 
   const isRouteActive = (to: string) => {
-    if (to === '/') return location.pathname === '/';
+    if (to === '/app') return location.pathname === '/app';
     return location.pathname === to || location.pathname.startsWith(`${to}/`);
+  };
+
+  const handleLogout = () => {
+    logout();
+    navigate('/', { replace: true });
   };
 
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-tg-border bg-tg-bg/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-7">
-          {/* Left: Shield + Pulse glyph + italic Fraunces brand */}
-          <Link
-            to="/"
-            className="flex shrink-0 items-center gap-2 rounded-full py-1 pr-1 text-tg-text transition-opacity hover:opacity-90"
-          >
-            <span className="relative flex h-8 w-8 items-center justify-center rounded-full border border-tg-mint/40 bg-tg-surface text-tg-mint">
-              <Shield className="h-4 w-4" />
-              <Activity className="absolute h-2.5 w-2.5 text-tg-mint" />
-            </span>
-            <span className="font-display text-[19px] font-medium italic tracking-tight text-tg-text">
-              {APP_CONFIG.brandName}
-            </span>
-          </Link>
+        <div className="mx-auto flex h-16 max-w-[1560px] items-center justify-between gap-2 px-4 sm:px-6 lg:px-8">
+          {/* Left: Brand + Back to landing */}
+          <div className="flex shrink-0 items-center gap-2.5">
+            <Link
+              to="/app"
+              className="flex shrink-0 items-center gap-2 rounded-full py-1 pr-1 text-tg-text transition-opacity hover:opacity-90"
+            >
+              <span className="relative flex h-8 w-8 items-center justify-center rounded-full border border-tg-mint/40 bg-tg-surface text-tg-mint">
+                <Shield className="h-4 w-4" />
+                <Activity className="absolute h-2.5 w-2.5 text-tg-mint" />
+              </span>
+              <span className="font-display text-[18px] font-medium italic tracking-tight text-tg-text">
+                {APP_CONFIG.brandName}
+              </span>
+            </Link>
+
+            <Link
+              to="/"
+              title="Back to landing page"
+              className="hidden xl:inline-flex h-7 items-center gap-1 rounded-full border border-tg-border bg-tg-surface px-2.5 text-[11px] font-medium text-tg-textSecondary hover:border-tg-mint/45 hover:text-tg-mint"
+            >
+              <ArrowLeft className="h-3 w-3" />
+              <span>Landing</span>
+            </Link>
+          </div>
 
           {/* Centre: All 9 Destinations in Pill Nav */}
           <nav
@@ -105,7 +127,7 @@ export function Topbar() {
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  end={item.to === '/'}
+                  end={item.to === '/app'}
                   className={cn(
                     'inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 xl:px-3 text-[12px] font-medium whitespace-nowrap transition-colors',
                     active
@@ -131,10 +153,10 @@ export function Topbar() {
             })}
           </nav>
 
-          {/* Right: Automation live dot + Analyst + Hospital switcher + Mobile menu */}
-          <div className="flex shrink-0 items-center gap-2.5">
+          {/* Right: Automation live + Hospital switcher + Logout + Mobile menu */}
+          <div className="flex shrink-0 items-center gap-2">
             <Link
-              to="/safety"
+              to="/app/safety"
               title={
                 environmentMode === 'shadow'
                   ? 'Shadow Mode — recommendations only'
@@ -142,7 +164,7 @@ export function Topbar() {
                     ? 'Circuit breaker tripped — automation paused'
                     : 'Automated containment live (Simulation Mode)'
               }
-              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-tg-border bg-tg-surface px-2.5 xl:px-3 py-1.5 text-[12px] font-medium text-tg-text hover:border-tg-mint/45"
+              className="hidden sm:inline-flex items-center gap-2 rounded-full border border-tg-border bg-tg-surface px-2.5 py-1.5 text-[12px] font-medium text-tg-text hover:border-tg-mint/45"
             >
               <span
                 className={cn(
@@ -152,17 +174,13 @@ export function Topbar() {
               />
               <span
                 className={cn(
-                  'hidden xl:inline whitespace-nowrap',
+                  'hidden 2xl:inline whitespace-nowrap',
                   automationPaused ? 'text-tg-amber' : 'text-tg-text',
                 )}
               >
                 {automationPaused ? 'Automation paused' : 'Automation live'}
               </span>
             </Link>
-
-            <span className="hidden 2xl:inline text-[12px] text-tg-textSecondary whitespace-nowrap">
-              {APP_CONFIG.analyst.name}
-            </span>
 
             <div ref={hospitalRef} className="relative hidden md:block shrink-0">
               <button
@@ -178,9 +196,9 @@ export function Topbar() {
                     : 'border-tg-border bg-tg-surface text-tg-text hover:border-tg-mint/45 hover:text-tg-mint',
                 )}
               >
-                <span>{selectedHospital}</span>
+                <span className="max-w-[130px] truncate">{selectedHospital}</span>
                 <ChevronDown
-                  className={cn('h-3.5 w-3.5 transition-transform', hospitalOpen && 'rotate-180')}
+                  className={cn('h-3.5 w-3.5 shrink-0 transition-transform', hospitalOpen && 'rotate-180')}
                 />
               </button>
 
@@ -217,6 +235,16 @@ export function Topbar() {
 
             <button
               type="button"
+              onClick={handleLogout}
+              title={`Sign out (${user?.name ?? APP_CONFIG.analyst.name})`}
+              className="hidden sm:inline-flex h-8 items-center gap-1.5 rounded-full border border-tg-borderStrong bg-tg-surface px-3 text-[12px] font-medium text-tg-textSecondary hover:border-tg-coral/60 hover:bg-tg-coral/10 hover:text-tg-coral"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              <span className="hidden xl:inline">Logout</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setMobileNavOpen(true)}
               aria-label="Open navigation drawer"
               className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-tg-border bg-tg-surface text-tg-text lg:hidden"
@@ -247,7 +275,7 @@ export function Topbar() {
                 />
                 <span className="font-mono-label text-tg-textSecondary">
                   {automationPaused ? 'Automation paused' : 'Automation live'} ·{' '}
-                  {APP_CONFIG.analyst.name}
+                  {user?.name ?? APP_CONFIG.analyst.name}
                 </span>
               </div>
               <button
@@ -267,7 +295,7 @@ export function Topbar() {
                   <NavLink
                     key={dest.to}
                     to={dest.to}
-                    end={dest.to === '/'}
+                    end={dest.to === '/app'}
                     className={cn(
                       'flex h-10 items-center justify-between rounded-full border px-4 text-[13px] font-medium',
                       active
@@ -302,6 +330,24 @@ export function Topbar() {
                   </option>
                 ))}
               </select>
+            </div>
+
+            <div className="mt-4 flex items-center gap-2">
+              <Link
+                to="/"
+                className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-tg-borderStrong bg-tg-surface2 text-[12px] font-medium text-tg-text"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                Back to landing
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-full border border-tg-coral/50 bg-tg-coral/12 text-[12px] font-medium text-tg-coral"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Logout
+              </button>
             </div>
           </div>
         </div>

@@ -61,7 +61,7 @@ export function DeviceDetailsPage() {
           description={`No hospital endpoint matched identifier "${id ?? ''}".`}
           action={
             <Link
-              to="/devices"
+              to="/app/devices"
               className="inline-flex h-9 items-center gap-2 rounded-full border border-tg-mint/60 bg-tg-mint/10 px-4 text-[13px] font-semibold text-tg-mint hover:bg-tg-mint/20"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -117,7 +117,7 @@ export function DeviceDetailsPage() {
       <PageHeader
         breadcrumb={
           <Link
-            to="/devices"
+            to="/app/devices"
             className="inline-flex items-center gap-1.5 font-mono text-[11px] text-tg-textSecondary hover:text-tg-text"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -131,7 +131,7 @@ export function DeviceDetailsPage() {
         subtitle={`${device.type} · ${device.firmware} · ${device.ipAddress} · MAC ${device.macAddress} · agentless`}
       />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
         {/* LEFT COLUMN (8 cols): Rate vs Baseline Chart + 4 Inset Stats */}
         <div className="lg:col-span-8 space-y-5">
           <section className="rounded-card border border-tg-border bg-tg-surface p-6">
@@ -324,7 +324,7 @@ export function DeviceDetailsPage() {
 
             {deviceIncident && (
               <Link
-                to={`/incidents/${deviceIncident.id}`}
+                to={`/app/incidents/${deviceIncident.id}`}
                 className="flex h-10 w-full items-center justify-center rounded-full border border-tg-mint/55 bg-tg-mint/12 text-[13px] font-semibold text-tg-mint hover:bg-tg-mint/20"
               >
                 Open incident {deviceIncident.id}

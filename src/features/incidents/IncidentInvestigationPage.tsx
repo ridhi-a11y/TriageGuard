@@ -72,7 +72,7 @@ export function IncidentInvestigationPage() {
           description={`Incident "${id ?? ''}" does not exist or was cleared when resetting the simulation.`}
           action={
             <Link
-              to="/incidents"
+              to="/app/incidents"
               className="inline-flex h-9 items-center gap-2 rounded-full border border-tg-mint/60 bg-tg-mint/10 px-4 text-[13px] font-semibold text-tg-mint hover:bg-tg-mint/20"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -144,7 +144,7 @@ export function IncidentInvestigationPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          to="/incidents"
+          to="/app/incidents"
           className="inline-flex h-8 items-center gap-1.5 rounded-full border border-tg-border bg-tg-surface px-3.5 text-[12px] font-medium text-tg-textSecondary hover:text-tg-text"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
@@ -153,7 +153,7 @@ export function IncidentInvestigationPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Link
-            to={`/devices/${incident.deviceId}`}
+            to={`/app/devices/${incident.deviceId}`}
             className="inline-flex h-8 items-center rounded-full border border-tg-border bg-tg-surface px-3.5 font-mono text-[11px] text-tg-textSecondary hover:text-tg-text"
           >
             Inspect {incident.deviceName} →
@@ -171,7 +171,7 @@ export function IncidentInvestigationPage() {
       </div>
 
       {/* Three Columns */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
         {/* LEFT COLUMN: Headline + Vertical Evidence Timeline */}
         <section className="lg:col-span-4 space-y-6">
           <div>

@@ -5,11 +5,11 @@ import { cn } from '@/utils/formatters';
 
 export function Sidebar() {
   const links = [
-    { to: '/', label: 'Pulse' },
-    { to: '/incidents', label: 'Triage' },
-    { to: '/devices', label: 'Devices' },
-    { to: '/playbooks', label: 'Playbooks' },
-    { to: '/audit', label: 'Audit' },
+    { to: '/app', label: 'Home' },
+    { to: '/app/incidents', label: 'Triage' },
+    { to: '/app/devices', label: 'Devices' },
+    { to: '/app/playbooks', label: 'Playbooks' },
+    { to: '/app/audit', label: 'Audit' },
   ];
 
   return (

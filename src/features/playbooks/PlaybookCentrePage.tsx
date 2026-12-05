@@ -134,7 +134,7 @@ export function PlaybookCentrePage() {
   const tiers: SafetyTier[] = [1, 2, 3];
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-1 flex-col gap-5">
       <PageHeader
         className="mb-0"
         eyebrow="REVERSIBLE CONTAINMENT LADDER"
@@ -239,8 +239,8 @@ export function PlaybookCentrePage() {
       </section>
 
       {/* Execution & Rollback Panel */}
-      <section className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-6 rounded-card border border-tg-border bg-tg-surface p-6 space-y-4">
+      <section className="grid flex-1 grid-cols-1 gap-5 lg:grid-cols-12 lg:items-stretch">
+        <div className="lg:col-span-6 flex flex-col justify-between rounded-card border border-tg-border bg-tg-surface p-6 space-y-4">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono-label text-tg-textMuted">
               BEFORE & AFTER · {selectedDevice.name.toUpperCase()}

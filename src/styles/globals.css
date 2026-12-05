@@ -154,11 +154,22 @@
   animation: tg-page-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes tg-dash-flow {
+  to {
+    stroke-dashoffset: -36;
+  }
+}
+
+.animate-tg-dash {
+  animation: tg-dash-flow 1.4s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-tg-pulse-ring,
   .animate-tg-pulse-dot,
   .animate-tg-fade-up,
-  .animate-tg-page-enter {
+  .animate-tg-page-enter,
+  .animate-tg-dash {
     animation: none !important;
   }
 

@@ -13,7 +13,7 @@ import type { TrafficPoint } from '@/types/event';
 interface TrafficChartProps {
   data: TrafficPoint[];
   mode?: 'events' | 'bandwidth';
-  height?: number;
+  height?: number | string;
   threshold?: number;
 }
 
@@ -63,7 +63,7 @@ export function TrafficChart({
   threshold = 100,
 }: TrafficChartProps) {
   return (
-    <div style={{ height }} className="w-full">
+    <div style={{ height }} className="min-h-[180px] w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 14, right: 24, left: -14, bottom: 4 }}>
           <CartesianGrid stroke="#1E2623" strokeDasharray="3 3" vertical={false} />
